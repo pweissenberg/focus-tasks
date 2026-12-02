@@ -1,0 +1,29 @@
+/* v104 task groups (v105: overdue red var(--danger), dashed like the Tree guides) (266-task-groups.js): red bar with the vertical name; left / right / outline */
+.tkgroup{--tg:var(--danger);position:relative;display:flex;flex-direction:column;gap:6px}
+.tkgroup.tg-left{padding-left:34px}
+.tkgroup.tg-right{padding-right:34px}
+.tg-bar{position:absolute;top:2px;bottom:2px;width:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:6px}
+.tg-left>.tg-bar{left:0}
+.tg-right>.tg-bar{right:0}
+.tg-bar::after{content:"";position:absolute;top:0;bottom:0;width:0;border-left:2.5px dashed var(--tg)}
+.tg-left>.tg-bar::after{right:2px}
+.tg-right>.tg-bar::after{left:2px}
+.tg-bar:hover{background:color-mix(in srgb,var(--tg) 8%,transparent)}
+.tg-name{writing-mode:vertical-rl;transform:rotate(180deg);color:var(--tg);font-weight:600;font-size:17px;letter-spacing:.02em;white-space:nowrap;max-height:100%;overflow:hidden;text-overflow:ellipsis;cursor:text;padding:4px 0;border-radius:4px;outline:none}
+.tg-left .tg-name{margin-right:8px}
+.tg-right .tg-name{margin-left:8px;transform:none}
+.tg-name:hover{text-decoration:underline;text-underline-offset:3px}
+.tg-name[contenteditable="true"]{text-decoration:none;background:var(--surface);box-shadow:0 0 0 2px color-mix(in srgb,var(--tg) 45%,transparent);text-overflow:clip;cursor:text}
+/* outline around all tasks of the group, name on the top edge */
+.tkgroup.tg-box{border:2.5px dashed var(--tg);border-radius:14px;padding:16px 8px 8px;margin-top:6px;cursor:pointer}
+.tg-box>.task{cursor:auto}
+.tg-box>.tg-bar{top:-12px;bottom:auto;left:14px;width:auto;height:auto;padding:0 6px;background:var(--surface)}
+.tg-box>.tg-bar::after{display:none}
+.tg-box .tg-name{writing-mode:horizontal-tb;transform:none;font-size:14px;padding:0 2px;margin:0}
+
+.task .tgbtn.on{color:var(--danger)}
+@media (max-width:560px){.tkgroup.tg-left{padding-left:26px}.tkgroup.tg-right{padding-right:26px}.tg-bar{width:24px}.tg-name{font-size:14px}}
+/* rows lose ~34px in a group (and one more icon everywhere): when the name gets tight the icons wrap to a new line
+   instead of squeezing the name into one letter per line */
+.name-row{flex-wrap:wrap;row-gap:2px}
+.name-row>.name{min-width:min(9ch,100%)}

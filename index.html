@@ -2123,6 +2123,35 @@ body.fm-on{overflow:hidden}
 .lt-pair>.lt-send{white-space:nowrap}
 .note>.lt-pair>.lt-send{padding:0 6px}
 .later-h:first-child{margin-top:4px}
+/* v104 task groups (v105: overdue red var(--danger), dashed like the Tree guides) (266-task-groups.js): red bar with the vertical name; left / right / outline */
+.tkgroup{--tg:var(--danger);position:relative;display:flex;flex-direction:column;gap:6px}
+.tkgroup.tg-left{padding-left:34px}
+.tkgroup.tg-right{padding-right:34px}
+.tg-bar{position:absolute;top:2px;bottom:2px;width:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:6px}
+.tg-left>.tg-bar{left:0}
+.tg-right>.tg-bar{right:0}
+.tg-bar::after{content:"";position:absolute;top:0;bottom:0;width:0;border-left:2.5px dashed var(--tg)}
+.tg-left>.tg-bar::after{right:2px}
+.tg-right>.tg-bar::after{left:2px}
+.tg-bar:hover{background:color-mix(in srgb,var(--tg) 8%,transparent)}
+.tg-name{writing-mode:vertical-rl;transform:rotate(180deg);color:var(--tg);font-weight:600;font-size:17px;letter-spacing:.02em;white-space:nowrap;max-height:100%;overflow:hidden;text-overflow:ellipsis;cursor:text;padding:4px 0;border-radius:4px;outline:none}
+.tg-left .tg-name{margin-right:8px}
+.tg-right .tg-name{margin-left:8px;transform:none}
+.tg-name:hover{text-decoration:underline;text-underline-offset:3px}
+.tg-name[contenteditable="true"]{text-decoration:none;background:var(--surface);box-shadow:0 0 0 2px color-mix(in srgb,var(--tg) 45%,transparent);text-overflow:clip;cursor:text}
+/* outline around all tasks of the group, name on the top edge */
+.tkgroup.tg-box{border:2.5px dashed var(--tg);border-radius:14px;padding:16px 8px 8px;margin-top:6px;cursor:pointer}
+.tg-box>.task{cursor:auto}
+.tg-box>.tg-bar{top:-12px;bottom:auto;left:14px;width:auto;height:auto;padding:0 6px;background:var(--surface)}
+.tg-box>.tg-bar::after{display:none}
+.tg-box .tg-name{writing-mode:horizontal-tb;transform:none;font-size:14px;padding:0 2px;margin:0}
+
+.task .tgbtn.on{color:var(--danger)}
+@media (max-width:560px){.tkgroup.tg-left{padding-left:26px}.tkgroup.tg-right{padding-right:26px}.tg-bar{width:24px}.tg-name{font-size:14px}}
+/* rows lose ~34px in a group (and one more icon everywhere): when the name gets tight the icons wrap to a new line
+   instead of squeezing the name into one letter per line */
+.name-row{flex-wrap:wrap;row-gap:2px}
+.name-row>.name{min-width:min(9ch,100%)}
 </style>
 
 <section class="landing" id="landing" aria-labelledby="ld-h">
@@ -8433,6 +8462,85 @@ document.addEventListener('click',e=>{const b=e.target.closest('#list [data-ltse
   const d=roots.filter(r=>laterDated(byId(r.dataset.id))),n=roots.filter(r=>!laterDated(byId(r.dataset.id)));
   if(d.length){const h=document.createElement('div');h.className='listdiv later-h';h.innerHTML=`Coming back<span class="n">${d.length}</span>`;d[0].before(h);
     if(n.length){const h2=document.createElement('div');h2.className='listdiv later-h';h2.innerHTML=`No date<span class="n">${n.length}</span>`;n[0].before(h2)}}}}
+/* ---------- v104: task groups (Pedro) ----------
+   A group holds top-level tasks side by side in the list, marked by a red bar with the group name written vertically.
+   S.taskGroups [{id,name,side:'left'|'right'|'box'}] (synced key); a top-level task's group is t.group (subtasks follow their
+   top task, so t.group is cleared on tasks that have a parent). Group icon on the task row (after the pencil / priority flag):
+   a task outside a group creates a new group "Group" (then "Group 2"...) holding it; on a grouped task it takes it out.
+   Drag: a task dropped on the middle of a grouped task (or its subtask) from OUTSIDE that group joins the group (placed
+   after it, not a subtask); from inside the same group it becomes a subtask as usual. Dropping on the edges of a grouped
+   task joins the group too; dropping next to / into a task without a group, or at the list end, leaves the group.
+   Render wrap: rows of one group (with their subtasks and microtask boxes) are gathered at the first member's place and
+   wrapped in .tkgroup with .tg-bar. Click the bar: left -> right -> outline around the tasks -> left. Click the name: edit.
+   Empty groups (no task at all, done included) are dropped. CSS 327-task-groups.css; test tests/task-groups.js */
+SYNC_KEYS.push('taskGroups');
+const tgroups=()=>S.taskGroups||(S.taskGroups=[]);
+const tgOf=t=>{if(!t)return null;const r=rootOf(t);return r&&r.group?tgroups().find(g=>g.id===r.group)||null:null};
+const groupIcon='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3H4v18h3"/><path d="M10 7h10M10 12h10M10 17h10"/></svg>';
+function tgNewName(){const names=new Set(tgroups().map(g=>g.name));if(!names.has('Group'))return 'Group';let i=2;while(names.has('Group '+i))i++;return 'Group '+i}
+function tgCreate(t){const g={id:uid(),name:tgNewName(),side:'left'};tgroups().push(g);t.group=g.id;commit();toast(`Group "${g.name}" created. Drag tasks onto "${t.name}" to put them in it.`)}
+function tgLeave(t){const g=tgOf(t);delete t.group;commit();if(g)toast(`"${t.name}" left "${g.name}".`)}
+{const _row=row;row=function(t,depth){const el=_row.apply(this,arguments);
+  if(t.done||t.parentId||t.stepOf)return el;
+  const nr=el.querySelector('.name-row');if(!nr)return el;const g=t.group&&tgroups().find(x=>x.id===t.group);
+  const b=`<button class="pencil tgbtn${g?' on':''}" type="button" data-tgrp aria-label="${g?'Remove from group':'Create a group with this task'}" title="${g?`Remove from group "${esc(g.name)}"`:'Create a group with this task'}">${groupIcon}</button>`;
+  const after=nr.querySelector('.pset')||nr.querySelector('[data-act="edit"]');
+  if(after)after.insertAdjacentHTML('afterend',b);else nr.insertAdjacentHTML('beforeend',b);
+  return el}}
+list.addEventListener('click',e=>{const b=e.target.closest('[data-tgrp]');if(!b)return;e.preventDefault();e.stopPropagation();
+  const r=b.closest('.task'),t=r&&byId(r.dataset.id);if(!t)return;if(t.group&&tgroups().some(g=>g.id===t.group))tgLeave(t);else tgCreate(t)},true);
+// drag and drop (runs before 110's drop handler)
+list.addEventListener('drop',e=>{
+  if(!dragId)return;const x=byId(dragId);if(!x)return;
+  const end=e.target.closest('[data-dropend]'),r=e.target.closest('.task');
+  if(end){delete x.group;return}
+  if(!r||!canDrop(dragId,r.dataset.id))return;
+  const target=byId(r.dataset.id),g=tgOf(target),z=zone(e,r),xr=rootOf(x),same=!!(g&&xr&&xr.group===g.id);
+  if(z==='inside'){
+    if(g&&!same){ // join the group, not a subtask
+      e.preventDefault();e.stopImmediatePropagation();clearDrop();dragId=null;
+      placeRelative(x.id,rootOf(target).id,'after');x.group=g.id;commit();toast(`"${x.name}" is now in "${g.name}".`);return}
+    delete x.group;return}
+  if(g&&!target.parentId)x.group=g.id;else if(!target.parentId)delete x.group;
+},true);
+// gather each group's rows and wrap them
+function tgWrap(){
+  if(!['tasks','long','project'].includes(S.ui.view))return;
+  let seg=0,cur=null;const bySeg=new Map();
+  [...list.children].forEach(el=>{
+    if(el.classList.contains('task')&&el.style.getPropertyValue('--depth').trim()==='0'){
+      const t=byId(el.dataset.id),g=t&&!t.done&&t.group&&tgroups().find(x=>x.id===t.group);
+      cur={els:[el]};if(g){const k=seg+':'+g.id;if(!bySeg.has(k))bySeg.set(k,{g,bl:[]});bySeg.get(k).bl.push(cur)}return}
+    if(cur&&(el.classList.contains('task')||el.hasAttribute('data-mtfor'))){cur.els.push(el);return}
+    cur=null;seg++;
+  });
+  bySeg.forEach(({g,bl})=>{
+    const w=document.createElement('div');w.className='tkgroup tg-'+(g.side||'left');w.dataset.tgroup=g.id;w.title='';
+    w.innerHTML=`<div class="tg-bar" data-tgside title="Click to move the bar (left, right, around)"><span class="tg-name" data-tgname title="Click to rename">${esc(g.name)}</span></div>`;
+    bl[0].els[0].before(w);bl.forEach(b=>b.els.forEach(el=>w.appendChild(el)));
+  });
+}
+{const _r=render;render=function(){
+  const gs=tgroups();S.tasks.forEach(t=>{if(t.group&&t.parentId)delete t.group});
+  if(gs.length){const used=new Set(S.tasks.map(t=>t.group).filter(Boolean));for(let i=gs.length-1;i>=0;i--)if(!used.has(gs[i].id))gs.splice(i,1)}
+  _r.apply(this,arguments);try{tgWrap()}catch(err){console.error(err)}}}
+const TG_NEXT={left:'right',right:'box',box:'left'};
+list.addEventListener('click',e=>{
+  const w=e.target.closest('.tkgroup');if(!w)return;
+  const nm=e.target.closest('[data-tgname]');
+  if(nm){e.stopPropagation();if(nm.isContentEditable)return;tgEditName(nm,w.dataset.tgroup);return}
+  const onBar=e.target.closest('[data-tgside]')||e.target===w;if(!onBar)return;
+  const g=tgroups().find(x=>x.id===w.dataset.tgroup);if(!g)return;g.side=TG_NEXT[g.side||'left'];commit();
+});
+function tgEditName(nm,gid){
+  const g=tgroups().find(x=>x.id===gid);if(!g)return;
+  nm.contentEditable='true';nm.spellcheck=false;nm.focus();
+  try{const rg=document.createRange();rg.selectNodeContents(nm);const s=getSelection();s.removeAllRanges();s.addRange(rg)}catch(_){}
+  let done=false;const fin=keep=>{if(done)return;done=true;const v=nm.textContent.replace(/\s+/g,' ').trim();nm.contentEditable='false';
+    if(keep&&v&&v!==g.name){g.name=v.slice(0,60);commit()}else nm.textContent=g.name};
+  nm.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();fin(true)}else if(ev.key==='Escape'){ev.preventDefault();fin(false)}});
+  nm.addEventListener('blur',()=>fin(true),{once:true});
+}
 async function initCloud(){
   const cfg=window.FOCUS_CONFIG||{};
   if(cfg.url&&cfg.key){try{if(!window.supabase)await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');}catch(e){return}
