@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-</head><body>
 <title>Focus Tasks</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='16' fill='%233d6fd6'/%3E%3Cpath d='M19 33l9 9 18-20' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head><body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -2274,6 +2274,17 @@ body.mc-resizing,body.mc-resizing *{cursor:col-resize!important;user-select:none
 .mc-c{display:flex;gap:8px;align-items:baseline}
 .mc-h{flex:none;white-space:nowrap}
 .mc-t{flex:1;min-width:0}
+/* v121: small blue + box after the Comments title */
+.mc-head{display:flex;align-items:center;gap:6px}
+.mc-head .mc-add{display:inline-grid;place-items:center;width:16px;height:16px;padding:0;margin:0;border:1px solid var(--accent);border-radius:4px;background:transparent;color:var(--accent);font:700 13px/1 inherit;letter-spacing:0;cursor:pointer;align-self:center}
+.mc-head .mc-add:hover{background:var(--accent);color:#fff}
+/* v122: + drawn with two lines so it sits exactly in the middle */
+.mc-head .mc-add{position:relative;font-size:0;color:transparent}
+.mc-head .mc-add::before,.mc-head .mc-add::after{content:"";position:absolute;left:50%;top:50%;background:var(--accent);border-radius:1px;transform:translate(-50%,-50%)}
+.mc-head .mc-add::before{width:8px;height:1.6px}
+.mc-head .mc-add::after{width:1.6px;height:8px}
+.mc-head .mc-add:hover{color:transparent}
+.mc-head .mc-add:hover::before,.mc-head .mc-add:hover::after{background:#fff}
 </style>
 
 <section class="landing" id="landing" aria-labelledby="ld-h">
@@ -8993,7 +9004,7 @@ function mcAgo(at){const d=Math.floor((Date.now()-new Date(at).getTime())/6e4);i
   const i=h.indexOf('>')+1,j=h.lastIndexOf('</div>');
   const onlyMe=cs.every(c=>!c.by||c.by===CL.uid); // v119: only my comments -> no name
   const list=cs.slice(-6).map(c=>`<div class="mc-c" data-mccmt title="Open the comments"><div class="mc-h">${onlyMe?'':`<b>${esc(personName(c.by))}</b>`}<span>${mcAgo(c.at)}</span></div><div class="mc-t">${cmtTextHTML(c)}</div></div>`).join('');
-  return h.slice(0,i).replace('class="mt-wrap"','class="mt-wrap mt-split"')+`<div class="mt-col" style="flex:0 0 ${mcSplit()}%">${h.slice(i,j)}</div><div class="mc-div" data-mcdiv title="Drag to resize" role="separator" aria-orientation="vertical"></div><div class="mt-cmts"><div class="mc-head">Comments${cs.length>6?` · ${cs.length}`:''}</div>${list}<button type="button" class="linkbtn mc-add" data-mccmt>+ Comment</button></div>`+h.slice(j)}}
+  return h.slice(0,i).replace('class="mt-wrap"','class="mt-wrap mt-split"')+`<div class="mt-col" style="flex:0 0 ${mcSplit()}%">${h.slice(i,j)}</div><div class="mc-div" data-mcdiv title="Drag to resize" role="separator" aria-orientation="vertical"></div><div class="mt-cmts"><div class="mc-head">Comments${cs.length>6?` · ${cs.length}`:''}<button type="button" class="mc-add" data-mccmt title="Add a comment" aria-label="Add a comment">+</button></div>${list}</div>`+h.slice(j)}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#list .mt-cmts [data-mccmt]');if(!b)return;e.preventDefault();e.stopPropagation();
   const t=byId(b.closest('[data-mtfor]').dataset.mtfor);if(t)openComments(t)},true);
 // v119: drag the line between microtasks and comments (S.prefs.mcSplit = microtask column %, 20-80, all tasks)

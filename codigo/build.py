@@ -79,7 +79,14 @@ def main():
         OUT.write_text(page, encoding='utf-8')
         print(f'wrote index.html ({len(page.encode())} bytes)')
     # a copy that opens on its own (double-click, any web host): the artifact adds these lines itself, a plain file needs them
-    (ROOT / 'focus-tasks.html').write_text('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n</head><body>\n' + page + '\n</body></html>\n', encoding='utf-8')
+    # the title and the tab icon go inside <head>: Chrome ignores an icon link in <body> (shows a globe)
+    import re as _re
+    head_bits = ''
+    body = page
+    for pat in (r'<title>[^<]*</title>\n?', r'<link rel="icon"[^>]*>\n?'):  # only the first of each, at the top of page.html
+        m = _re.search(pat, body)
+        if m: head_bits += m.group(0).rstrip('\n') + '\n'; body = body[:m.start()] + body[m.end():]
+    (ROOT / 'focus-tasks.html').write_text('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">\n' + head_bits + '</head><body>\n' + body + '\n</body></html>\n', encoding='utf-8')
 
 
 if __name__ == '__main__':

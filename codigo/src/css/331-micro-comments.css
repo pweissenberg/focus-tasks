@@ -22,3 +22,14 @@ body.mc-resizing,body.mc-resizing *{cursor:col-resize!important;user-select:none
 .mc-c{display:flex;gap:8px;align-items:baseline}
 .mc-h{flex:none;white-space:nowrap}
 .mc-t{flex:1;min-width:0}
+/* v121: small blue + box after the Comments title */
+.mc-head{display:flex;align-items:center;gap:6px}
+.mc-head .mc-add{display:inline-grid;place-items:center;width:16px;height:16px;padding:0;margin:0;border:1px solid var(--accent);border-radius:4px;background:transparent;color:var(--accent);font:700 13px/1 inherit;letter-spacing:0;cursor:pointer;align-self:center}
+.mc-head .mc-add:hover{background:var(--accent);color:#fff}
+/* v122: + drawn with two lines so it sits exactly in the middle */
+.mc-head .mc-add{position:relative;font-size:0;color:transparent}
+.mc-head .mc-add::before,.mc-head .mc-add::after{content:"";position:absolute;left:50%;top:50%;background:var(--accent);border-radius:1px;transform:translate(-50%,-50%)}
+.mc-head .mc-add::before{width:8px;height:1.6px}
+.mc-head .mc-add::after{width:1.6px;height:8px}
+.mc-head .mc-add:hover{color:transparent}
+.mc-head .mc-add:hover::before,.mc-head .mc-add:hover::after{background:#fff}

@@ -9,7 +9,7 @@ function mcAgo(at){const d=Math.floor((Date.now()-new Date(at).getTime())/6e4);i
   const i=h.indexOf('>')+1,j=h.lastIndexOf('</div>');
   const onlyMe=cs.every(c=>!c.by||c.by===CL.uid); // v119: only my comments -> no name
   const list=cs.slice(-6).map(c=>`<div class="mc-c" data-mccmt title="Open the comments"><div class="mc-h">${onlyMe?'':`<b>${esc(personName(c.by))}</b>`}<span>${mcAgo(c.at)}</span></div><div class="mc-t">${cmtTextHTML(c)}</div></div>`).join('');
-  return h.slice(0,i).replace('class="mt-wrap"','class="mt-wrap mt-split"')+`<div class="mt-col" style="flex:0 0 ${mcSplit()}%">${h.slice(i,j)}</div><div class="mc-div" data-mcdiv title="Drag to resize" role="separator" aria-orientation="vertical"></div><div class="mt-cmts"><div class="mc-head">Comments${cs.length>6?` · ${cs.length}`:''}</div>${list}<button type="button" class="linkbtn mc-add" data-mccmt>+ Comment</button></div>`+h.slice(j)}}
+  return h.slice(0,i).replace('class="mt-wrap"','class="mt-wrap mt-split"')+`<div class="mt-col" style="flex:0 0 ${mcSplit()}%">${h.slice(i,j)}</div><div class="mc-div" data-mcdiv title="Drag to resize" role="separator" aria-orientation="vertical"></div><div class="mt-cmts"><div class="mc-head">Comments${cs.length>6?` · ${cs.length}`:''}<button type="button" class="mc-add" data-mccmt title="Add a comment" aria-label="Add a comment">+</button></div>${list}</div>`+h.slice(j)}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#list .mt-cmts [data-mccmt]');if(!b)return;e.preventDefault();e.stopPropagation();
   const t=byId(b.closest('[data-mtfor]').dataset.mtfor);if(t)openComments(t)},true);
 // v119: drag the line between microtasks and comments (S.prefs.mcSplit = microtask column %, 20-80, all tasks)
