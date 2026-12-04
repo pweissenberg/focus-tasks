@@ -5,7 +5,7 @@
 .tg-bar{position:absolute;top:2px;bottom:2px;width:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:6px}
 .tg-left>.tg-bar{left:0}
 .tg-right>.tg-bar{right:0}
-.tg-bar::after{content:"";position:absolute;top:0;bottom:0;width:0;border-left:2.5px dashed var(--tg)}
+.tg-bar::after{content:"";position:absolute;top:0;bottom:0;width:0;border-left:var(--tgw,2.5px) var(--tgs,dashed) var(--tg)}
 .tg-left>.tg-bar::after{right:2px}
 .tg-right>.tg-bar::after{left:2px}
 .tg-bar:hover{background:color-mix(in srgb,var(--tg) 8%,transparent)}
@@ -15,7 +15,8 @@
 .tg-name:hover{text-decoration:underline;text-underline-offset:3px}
 .tg-name[contenteditable="true"]{text-decoration:none;background:var(--surface);box-shadow:0 0 0 2px color-mix(in srgb,var(--tg) 45%,transparent);text-overflow:clip;cursor:text}
 /* outline around all tasks of the group, name on the top edge */
-.tkgroup.tg-box{border:2.5px dashed var(--tg);border-radius:14px;padding:16px 8px 8px;margin-top:6px;cursor:pointer}
+.tkgroup.tg-box{border:var(--tgw,2.5px) solid transparent;border-radius:14px;padding:16px 8px 8px;margin-top:6px;cursor:pointer}
+.tkgroup.tg-box::before{content:"";position:absolute;inset:calc(-1 * var(--tgw,2.5px));border:var(--tgw,2.5px) var(--tgs,dashed) var(--tg);border-radius:14px;pointer-events:none}
 .tg-box>.task{cursor:auto}
 .tg-box>.tg-bar{top:-12px;bottom:auto;left:14px;width:auto;height:auto;padding:0 6px;background:var(--surface)}
 .tg-box>.tg-bar::after{display:none}
@@ -27,3 +28,47 @@
    instead of squeezing the name into one letter per line */
 .name-row{flex-wrap:wrap;row-gap:2px}
 .name-row>.name{min-width:min(9ch,100%)}
+
+/* v106: glow, pencil on the selected bar, style popover, "in <group>" on On hold rows */
+.tg-glow>.tg-bar::after,.tkgroup.tg-glow.tg-box::before{filter:drop-shadow(0 0 3px var(--tg)) drop-shadow(0 0 7px color-mix(in srgb,var(--tg) 70%,transparent))}
+.tg-pen{position:absolute;top:-4px;width:24px;height:24px;border-radius:7px;border:1px solid var(--tg);background:var(--surface);color:var(--tg);display:none;place-items:center;padding:0;z-index:3;box-shadow:var(--shadow)}
+.tg-left .tg-pen{left:3px}.tg-right .tg-pen{right:3px}
+.tg-box .tg-pen{position:static;margin-left:6px;width:22px;height:22px}
+.tg-box>.tg-bar{display:flex;align-items:center}
+.tkgroup.tg-sel .tg-pen{display:grid}
+.tkgroup.tg-sel:not(.tg-box)>.tg-bar{background:color-mix(in srgb,var(--tg) 10%,transparent)}
+.tg-pen:hover{background:var(--tg);color:#fff}
+.pop:has(.tgpop){width:300px}
+.tgpop .tgp-lbl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:-4px}
+.tgp-row{display:flex;gap:6px}
+.tgp-opt{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 5px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink-2);font-size:11.5px;cursor:pointer}
+.tgp-opt:hover{border-color:var(--line-strong)}
+.tgp-opt.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);color:var(--ink)}
+.tgp-opt.ln svg{margin:4px 0 2px}
+.tgp-sw{display:flex;flex-wrap:wrap;gap:6px}
+.tgp-two{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}
+.tgp-glow{display:flex;align-items:center;gap:6px;cursor:pointer}
+.tgp-w{display:flex;align-items:center;gap:6px}
+.tgp-w input{width:90px;accent-color:var(--tgp)}
+.tgp-w b{font-weight:600;min-width:2ch;font-variant-numeric:tabular-nums}
+.tg-held{--tg:var(--danger);display:inline-flex;align-items:center;gap:3px;color:var(--tg);font-size:12px;font-weight:600;white-space:nowrap;margin-left:6px;padding:0 6px;border:1px dashed color-mix(in srgb,var(--tg) 55%,transparent);border-radius:999px;line-height:18px}
+.tg-box>.tg-bar:hover{background:var(--surface)}
+/* v110: two groups joined by a shared task (269): the first frame holds it as its last row, the next one reaches up over it */
+.tkgroup.tg-up:not(.tg-box)>.tg-bar{top:calc(2px - var(--tg-up,0px))}
+.tkgroup.tg-dn:not(.tg-box)>.tg-bar{bottom:calc(2px + var(--tg-dn,0px))}
+.tkgroup.tg-box.tg-up::before{top:calc(-1 * var(--tgw,2.5px) - var(--tg-upb,0px))}
+.tkgroup.tg-box.tg-up>.tg-bar{top:calc(-12px - var(--tg-upb,0px))}
+.tkgroup.tg-up:empty,.tkgroup.tg-up:not(:has(>.task)){min-height:0}
+.tkgroup.tg-up{z-index:1}
+.tg-menu .tgm-note{margin:4px 10px;font-size:12px;color:var(--ink-3)}
+.tg-menu button svg{vertical-align:-2px;color:var(--danger)}
+.task .tgbtn.two{color:var(--danger)}
+.tkgroup.tg-box.tg-up{margin-top:0;padding-top:10px}
+/* v111: the shared row gets room for the next group's bar when its own frame is the other side or an outline */
+.tg-shpad{display:flex;flex-direction:column;gap:6px}
+.tg-shpad.tg-sh-left{padding-left:34px}.tg-shpad.tg-sh-right{padding-right:34px}
+.tg-shpad.in-box.tg-sh-left{padding-left:calc(34px - 8px - var(--tgw,2.5px))}.tg-shpad.in-box.tg-sh-right{padding-right:calc(34px - 8px - var(--tgw,2.5px))}
+@media (max-width:560px){.tg-shpad.tg-sh-left{padding-left:26px}.tg-shpad.tg-sh-right{padding-right:26px}.tg-shpad.in-box.tg-sh-left{padding-left:calc(26px - 8px - var(--tgw,2.5px))}.tg-shpad.in-box.tg-sh-right{padding-right:calc(26px - 8px - var(--tgw,2.5px))}}
+/* v112: both groups cover the whole shared row; on the same side the second line sits a bit further out */
+.tkgroup.tg-up-same.tg-left>.tg-bar::after{right:9px}
+.tkgroup.tg-up-same.tg-right>.tg-bar::after{left:9px}

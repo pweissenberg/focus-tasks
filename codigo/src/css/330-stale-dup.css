@@ -1,0 +1,6 @@
+/* v117 (271): stale tasks (faded until hover + chip) and the duplicate icon */
+.task.stale{opacity:.62}
+.task.stale:hover,.task.stale:focus-within{opacity:1}
+.stale-chip{border:1px dashed var(--warn);color:var(--warn);background:color-mix(in srgb,var(--warn) 8%,transparent);border-radius:999px;font-size:11.5px;font-weight:700;padding:0 8px;line-height:18px;cursor:pointer}
+.stale-chip:hover{background:color-mix(in srgb,var(--warn) 16%,transparent)}
+.stale-menu .danger-link{text-align:left}

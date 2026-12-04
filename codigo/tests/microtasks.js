@@ -22,7 +22,7 @@ const t=checks();
     await shot(a,'mt-folded',{clip:await (async()=>{const b=await a.locator(R).boundingBox();return {x:b.x-14,y:b.y-14,width:b.width+28,height:b.height+60}})()});
     await a.click(`${R} [data-mtfold]`);await sleep(200);
     await shot(a,'mt-list0',{clip:await (async()=>{const b=await a.locator(R).boundingBox();return {x:b.x-14,y:b.y-14,width:b.width+28,height:b.height+28}})()});
-    await a.click(`${R} .check input`);await sleep(600);await a.keyboard.press('Escape');await sleep(200);
+    for(let i=0;i<3;i++){await a.click(`${R} .check input`);await sleep(i<2?650:600)}await a.keyboard.press("Escape");await sleep(200); // v106: open microtasks refuse the first two ticks
     s=await state(a);tk=s.tasks.find(x=>x.id===id);
     t.is('ticking the task sends it to Done with its microtasks',tk.done&&tk.micro.length===2);
     await a.click('[data-view=done] >> nth=0');await sleep(300);

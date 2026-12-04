@@ -1,0 +1,14 @@
+/* v106: check sound picker in Settings (268), microtask shake (267), microtask box under a task with a pattern (no white line) */
+.cs-row{display:flex;flex-wrap:wrap;gap:6px}
+.cs-opt{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-2);font-size:13px;cursor:pointer}
+.cs-opt i{font-style:normal;color:var(--accent)}
+.cs-opt:hover{border-color:var(--line-strong)}
+.cs-opt.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--ink)}
+@keyframes mgShake{0%,100%{translate:0}20%{translate:-7px}45%{translate:7px}70%{translate:-4px}88%{translate:3px}}
+.mt-wrap.mg-shake{animation:mgShake .5s ease-in-out}
+.mt-wrap.mg-temp{animation:mgShake .5s ease-in-out,mgFade 1.8s ease forwards}
+@keyframes mgFade{0%,75%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.mt-wrap.mg-shake,.mt-wrap.mg-temp{animation-duration:.5s}}
+/* item 6: the strip that hides the row's bottom edge over the box takes the box's tint, not white; keep the box's right edge */
+.mt-wrap::before{left:-1px;right:0}
+.mt-wrap.bgp::before{background-image:none!important;background-color:inherit}

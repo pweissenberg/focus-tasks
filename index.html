@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 </head><body>
 <title>Focus Tasks</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='16' fill='%233d6fd6'/%3E%3Cpath d='M19 33l9 9 18-20' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -2130,7 +2131,7 @@ body.fm-on{overflow:hidden}
 .tg-bar{position:absolute;top:2px;bottom:2px;width:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:6px}
 .tg-left>.tg-bar{left:0}
 .tg-right>.tg-bar{right:0}
-.tg-bar::after{content:"";position:absolute;top:0;bottom:0;width:0;border-left:2.5px dashed var(--tg)}
+.tg-bar::after{content:"";position:absolute;top:0;bottom:0;width:0;border-left:var(--tgw,2.5px) var(--tgs,dashed) var(--tg)}
 .tg-left>.tg-bar::after{right:2px}
 .tg-right>.tg-bar::after{left:2px}
 .tg-bar:hover{background:color-mix(in srgb,var(--tg) 8%,transparent)}
@@ -2140,7 +2141,8 @@ body.fm-on{overflow:hidden}
 .tg-name:hover{text-decoration:underline;text-underline-offset:3px}
 .tg-name[contenteditable="true"]{text-decoration:none;background:var(--surface);box-shadow:0 0 0 2px color-mix(in srgb,var(--tg) 45%,transparent);text-overflow:clip;cursor:text}
 /* outline around all tasks of the group, name on the top edge */
-.tkgroup.tg-box{border:2.5px dashed var(--tg);border-radius:14px;padding:16px 8px 8px;margin-top:6px;cursor:pointer}
+.tkgroup.tg-box{border:var(--tgw,2.5px) solid transparent;border-radius:14px;padding:16px 8px 8px;margin-top:6px;cursor:pointer}
+.tkgroup.tg-box::before{content:"";position:absolute;inset:calc(-1 * var(--tgw,2.5px));border:var(--tgw,2.5px) var(--tgs,dashed) var(--tg);border-radius:14px;pointer-events:none}
 .tg-box>.task{cursor:auto}
 .tg-box>.tg-bar{top:-12px;bottom:auto;left:14px;width:auto;height:auto;padding:0 6px;background:var(--surface)}
 .tg-box>.tg-bar::after{display:none}
@@ -2152,6 +2154,102 @@ body.fm-on{overflow:hidden}
    instead of squeezing the name into one letter per line */
 .name-row{flex-wrap:wrap;row-gap:2px}
 .name-row>.name{min-width:min(9ch,100%)}
+
+/* v106: glow, pencil on the selected bar, style popover, "in <group>" on On hold rows */
+.tg-glow>.tg-bar::after,.tkgroup.tg-glow.tg-box::before{filter:drop-shadow(0 0 3px var(--tg)) drop-shadow(0 0 7px color-mix(in srgb,var(--tg) 70%,transparent))}
+.tg-pen{position:absolute;top:-4px;width:24px;height:24px;border-radius:7px;border:1px solid var(--tg);background:var(--surface);color:var(--tg);display:none;place-items:center;padding:0;z-index:3;box-shadow:var(--shadow)}
+.tg-left .tg-pen{left:3px}.tg-right .tg-pen{right:3px}
+.tg-box .tg-pen{position:static;margin-left:6px;width:22px;height:22px}
+.tg-box>.tg-bar{display:flex;align-items:center}
+.tkgroup.tg-sel .tg-pen{display:grid}
+.tkgroup.tg-sel:not(.tg-box)>.tg-bar{background:color-mix(in srgb,var(--tg) 10%,transparent)}
+.tg-pen:hover{background:var(--tg);color:#fff}
+.pop:has(.tgpop){width:300px}
+.tgpop .tgp-lbl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:-4px}
+.tgp-row{display:flex;gap:6px}
+.tgp-opt{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 5px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink-2);font-size:11.5px;cursor:pointer}
+.tgp-opt:hover{border-color:var(--line-strong)}
+.tgp-opt.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);color:var(--ink)}
+.tgp-opt.ln svg{margin:4px 0 2px}
+.tgp-sw{display:flex;flex-wrap:wrap;gap:6px}
+.tgp-two{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}
+.tgp-glow{display:flex;align-items:center;gap:6px;cursor:pointer}
+.tgp-w{display:flex;align-items:center;gap:6px}
+.tgp-w input{width:90px;accent-color:var(--tgp)}
+.tgp-w b{font-weight:600;min-width:2ch;font-variant-numeric:tabular-nums}
+.tg-held{--tg:var(--danger);display:inline-flex;align-items:center;gap:3px;color:var(--tg);font-size:12px;font-weight:600;white-space:nowrap;margin-left:6px;padding:0 6px;border:1px dashed color-mix(in srgb,var(--tg) 55%,transparent);border-radius:999px;line-height:18px}
+.tg-box>.tg-bar:hover{background:var(--surface)}
+/* v110: two groups joined by a shared task (269): the first frame holds it as its last row, the next one reaches up over it */
+.tkgroup.tg-up:not(.tg-box)>.tg-bar{top:calc(2px - var(--tg-up,0px))}
+.tkgroup.tg-dn:not(.tg-box)>.tg-bar{bottom:calc(2px + var(--tg-dn,0px))}
+.tkgroup.tg-box.tg-up::before{top:calc(-1 * var(--tgw,2.5px) - var(--tg-upb,0px))}
+.tkgroup.tg-box.tg-up>.tg-bar{top:calc(-12px - var(--tg-upb,0px))}
+.tkgroup.tg-up:empty,.tkgroup.tg-up:not(:has(>.task)){min-height:0}
+.tkgroup.tg-up{z-index:1}
+.tg-menu .tgm-note{margin:4px 10px;font-size:12px;color:var(--ink-3)}
+.tg-menu button svg{vertical-align:-2px;color:var(--danger)}
+.task .tgbtn.two{color:var(--danger)}
+.tkgroup.tg-box.tg-up{margin-top:0;padding-top:10px}
+/* v111: the shared row gets room for the next group's bar when its own frame is the other side or an outline */
+.tg-shpad{display:flex;flex-direction:column;gap:6px}
+.tg-shpad.tg-sh-left{padding-left:34px}.tg-shpad.tg-sh-right{padding-right:34px}
+.tg-shpad.in-box.tg-sh-left{padding-left:calc(34px - 8px - var(--tgw,2.5px))}.tg-shpad.in-box.tg-sh-right{padding-right:calc(34px - 8px - var(--tgw,2.5px))}
+@media (max-width:560px){.tg-shpad.tg-sh-left{padding-left:26px}.tg-shpad.tg-sh-right{padding-right:26px}.tg-shpad.in-box.tg-sh-left{padding-left:calc(26px - 8px - var(--tgw,2.5px))}.tg-shpad.in-box.tg-sh-right{padding-right:calc(26px - 8px - var(--tgw,2.5px))}}
+/* v112: both groups cover the whole shared row; on the same side the second line sits a bit further out */
+.tkgroup.tg-up-same.tg-left>.tg-bar::after{right:9px}
+.tkgroup.tg-up-same.tg-right>.tg-bar::after{left:9px}
+/* v106: check sound picker in Settings (268), microtask shake (267), microtask box under a task with a pattern (no white line) */
+.cs-row{display:flex;flex-wrap:wrap;gap:6px}
+.cs-opt{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink-2);font-size:13px;cursor:pointer}
+.cs-opt i{font-style:normal;color:var(--accent)}
+.cs-opt:hover{border-color:var(--line-strong)}
+.cs-opt.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--ink)}
+@keyframes mgShake{0%,100%{translate:0}20%{translate:-7px}45%{translate:7px}70%{translate:-4px}88%{translate:3px}}
+.mt-wrap.mg-shake{animation:mgShake .5s ease-in-out}
+.mt-wrap.mg-temp{animation:mgShake .5s ease-in-out,mgFade 1.8s ease forwards}
+@keyframes mgFade{0%,75%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.mt-wrap.mg-shake,.mt-wrap.mg-temp{animation-duration:.5s}}
+/* item 6: the strip that hides the row's bottom edge over the box takes the box's tint, not white; keep the box's right edge */
+.mt-wrap::before{left:-1px;right:0}
+.mt-wrap.bgp::before{background-image:none!important;background-color:inherit}
+/* v113 (270): fold arrow before the group name, folded group line, press-and-hold drag of a whole group */
+.tg-bar{flex-direction:column;gap:4px}
+.tg-left>.tg-bar{flex-direction:column-reverse}
+.tg-box>.tg-bar{flex-direction:row}
+.tg-fold{border:0;background:none;color:var(--tg);width:20px;height:20px;padding:0;border-radius:5px;font-size:11px;line-height:1;display:grid;place-items:center;flex:none;position:relative;z-index:2;cursor:pointer}
+.tg-fold:hover{background:color-mix(in srgb,var(--tg) 14%,transparent)}
+.tg-left .tg-fold{margin-right:8px}.tg-right .tg-fold{margin-left:8px}
+.tkgroup.tg-folded{padding:0!important;border:0!important;margin-top:0!important}
+.tkgroup.tg-folded::before,.tkgroup.tg-folded>.tg-bar{display:none}
+.tg-hide{display:none!important}
+.tg-fhead{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border:var(--tgw,2.5px) var(--tgs,dashed) var(--tg);border-radius:10px;color:var(--tg);cursor:pointer;user-select:none;background:color-mix(in srgb,var(--tg) 5%,var(--surface))}
+.tg-glow .tg-fhead{box-shadow:0 0 8px color-mix(in srgb,var(--tg) 55%,transparent)}
+.tg-fhead b{font-weight:700;font-size:14.5px}
+.tg-fhead span{font-size:12.5px;color:var(--ink-3)}
+.tg-fhead:hover{background:color-mix(in srgb,var(--tg) 10%,var(--surface))}
+.tkgroup.tg-lift{opacity:.55;outline:2px dashed var(--accent);outline-offset:4px;border-radius:12px}
+body.tg-moving,body.tg-moving *{cursor:grabbing!important;user-select:none}
+.tg-dropline{position:fixed;height:3px;border-radius:2px;background:var(--accent);z-index:70;pointer-events:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
+.tg-bar{touch-action:none}
+/* v114: the line shows it can be grabbed */
+.tg-bar,.tg-fhead,.tkgroup.tg-box{cursor:grab}
+.tg-bar .tg-name{cursor:grab}
+.tg-bar .tg-pen,.tg-bar .tg-fold{cursor:pointer}
+/* v116: overdue group: "!" before the name, "(overdue)" after it (vertical on side bars) */
+.tg-excl{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:5px;background:var(--danger);color:#fff;font-weight:800;font-size:12px;line-height:1;flex:none}
+.tg-od{color:var(--danger);font-weight:600;font-size:12.5px;white-space:nowrap;flex:none}
+.tg-left .tg-od,.tg-right .tg-od{writing-mode:vertical-rl}
+.tg-left .tg-od{transform:rotate(180deg);margin-right:8px}.tg-right .tg-od{margin-left:8px}
+.tg-left .tg-excl{margin-right:8px}.tg-right .tg-excl{margin-left:8px}
+.tgp-due label{display:flex;align-items:center;gap:8px}
+.tgp-due input{height:32px;border:1px solid var(--line);background:var(--surface-2);border-radius:7px;padding:0 8px;font-size:13px}
+.tg-fhead .tg-od,.tg-box .tg-od{writing-mode:horizontal-tb!important;transform:none!important;margin:0!important}.tg-fhead .tg-excl,.tg-box .tg-excl{margin:0!important}
+/* v117 (271): stale tasks (faded until hover + chip) and the duplicate icon */
+.task.stale{opacity:.62}
+.task.stale:hover,.task.stale:focus-within{opacity:1}
+.stale-chip{border:1px dashed var(--warn);color:var(--warn);background:color-mix(in srgb,var(--warn) 8%,transparent);border-radius:999px;font-size:11.5px;font-weight:700;padding:0 8px;line-height:18px;cursor:pointer}
+.stale-chip:hover{background:color-mix(in srgb,var(--warn) 16%,transparent)}
+.stale-menu .danger-link{text-align:left}
 </style>
 
 <section class="landing" id="landing" aria-labelledby="ld-h">
@@ -8509,28 +8607,65 @@ function tgWrap(){
   let seg=0,cur=null;const bySeg=new Map();
   [...list.children].forEach(el=>{
     if(el.classList.contains('task')&&el.style.getPropertyValue('--depth').trim()==='0'){
-      const t=byId(el.dataset.id),g=t&&!t.done&&t.group&&tgroups().find(x=>x.id===t.group);
+      const t=byId(el.dataset.id),g=t&&!t.done&&!t.onHold&&t.group&&tgroups().find(x=>x.id===t.group);
       cur={els:[el]};if(g){const k=seg+':'+g.id;if(!bySeg.has(k))bySeg.set(k,{g,bl:[]});bySeg.get(k).bl.push(cur)}return}
     if(cur&&(el.classList.contains('task')||el.hasAttribute('data-mtfor'))){cur.els.push(el);return}
     cur=null;seg++;
   });
   bySeg.forEach(({g,bl})=>{
     const w=document.createElement('div');w.className='tkgroup tg-'+(g.side||'left');w.dataset.tgroup=g.id;w.title='';
-    w.innerHTML=`<div class="tg-bar" data-tgside title="Click to move the bar (left, right, around)"><span class="tg-name" data-tgname title="Click to rename">${esc(g.name)}</span></div>`;
+    w.innerHTML=`<div class="tg-bar" data-tgside title="Click to change the line"><span class="tg-name" data-tgname title="Click to rename">${esc(g.name)}</span><button type="button" class="tg-pen" data-tgpen title="Line style" aria-label="Change the line of ${esc(g.name)}">${icons.pencil}</button></div>`;
+    tgVars(w,g);if(tgSel===g.id)w.classList.add('tg-sel');
     bl[0].els[0].before(w);bl.forEach(b=>b.els.forEach(el=>w.appendChild(el)));
   });
 }
 {const _r=render;render=function(){
-  const gs=tgroups();S.tasks.forEach(t=>{if(t.group&&t.parentId)delete t.group});
-  if(gs.length){const used=new Set(S.tasks.map(t=>t.group).filter(Boolean));for(let i=gs.length-1;i>=0;i--)if(!used.has(gs[i].id))gs.splice(i,1)}
+  const gs=tgroups();S.tasks.forEach(t=>{if((t.group||t.group2)&&t.parentId){delete t.group;delete t.group2}if(t.group2&&(!t.group||t.group2===t.group)){if(!t.group)t.group=t.group2;delete t.group2}});
+  if(gs.length){const used=new Set(S.tasks.flatMap(t=>[t.group,t.group2]).filter(Boolean));for(let i=gs.length-1;i>=0;i--)if(!used.has(gs[i].id))gs.splice(i,1)}
   _r.apply(this,arguments);try{tgWrap()}catch(err){console.error(err)}}}
-const TG_NEXT={left:'right',right:'box',box:'left'};
+/* v106 (Pedro): click the bar (or the outline) -> a pencil shows on it; the pencil opens the style popover:
+   place (left / right / outline), line style (solid / dashed / dotted / double), color, glow, thickness.
+   g.line, g.color (null = overdue red), g.glow, g.w (px). On hold tasks leave the group's space (tgWrap) and say
+   "in <group>" after the hold reason. */
+const TG_LINES=[['solid','Solid'],['dashed','Dashed'],['dotted','Dotted'],['double','Double']];
+const tgSvgSide=k=>{const L=k==='left'?'<path d="M9 7v18"/>':k==='right'?'<path d="M27 7v18"/>':'<rect x="9" y="9" width="18" height="14" rx="3"/>';
+  return `<svg width="36" height="32" viewBox="0 0 36 32" fill="none" stroke-linecap="round"><rect x="3" y="3" width="30" height="26" rx="6" stroke="currentColor" stroke-width="1.6" opacity=".55"/><g stroke="var(--tgp)" stroke-width="2.6">${L}</g></svg>`};
+const tgSvgLine=k=>`<svg width="40" height="14" viewBox="0 0 40 14">${k==='double'?'<path d="M4 4.5h32M4 9.5h32" stroke="var(--tgp)" stroke-width="1.8"/>':`<path d="M4 7h32" stroke="var(--tgp)" stroke-width="2.6" stroke-linecap="${k==='dotted'?'round':'butt'}" stroke-dasharray="${k==='dashed'?'6 4':k==='dotted'?'0.1 5':'none'}"/>`}</svg>`;
+function tgVars(w,g){w.style.setProperty('--tgw',(g.w||2.5)+'px');w.style.setProperty('--tgs',g.line||'dashed');if(g.color)w.style.setProperty('--tg',g.color);w.classList.toggle('tg-glow',!!g.glow)}
+function openTgPop(anchor,g){
+  const html=()=>`<div class="pop-form tgpop" style="--tgp:${g.color||'var(--danger)'}"><strong>Group line</strong>
+    <div class="tgp-lbl">Place</div><div class="tgp-row">${[['left','Left'],['right','Right'],['box','Around']].map(([k,l])=>`<button type="button" class="tgp-opt${(g.side||'left')===k?' on':''}" data-tgpside="${k}" title="${l}" aria-pressed="${(g.side||'left')===k}">${tgSvgSide(k)}<span>${l}</span></button>`).join('')}</div>
+    <div class="tgp-lbl">Line</div><div class="tgp-row">${TG_LINES.map(([k,l])=>`<button type="button" class="tgp-opt ln${(g.line||'dashed')===k?' on':''}" data-tgpline="${k}" title="${l}" aria-pressed="${(g.line||'dashed')===k}">${tgSvgLine(k)}<span>${l}</span></button>`).join('')}</div>
+    <div class="tgp-lbl">Color</div><div class="swatches tgp-sw"><button type="button" class="sw${!g.color?' on':''}" style="--sw:var(--danger)" data-sw="" title="Red (default)" aria-label="Red (default)"></button>${swatchesHTML(g.color||'')}</div>
+    <div class="tgp-two"><label class="tgp-glow"><input type="checkbox" data-tgpglow${g.glow?' checked':''}> Glow</label>
+    <label class="tgp-w">Thickness <input type="range" min="1" max="6" step="0.5" value="${g.w||2.5}" data-tgpw aria-label="Line thickness"><b>${g.w||2.5}</b></label></div>
+    <div class="tgp-two tgp-due"><label>Deadline <input type="date" value="${g.due||''}" data-tgpdue aria-label="Group deadline"></label>${g.due?'<button type="button" class="linkbtn" data-tgpdueclr>Clear</button>':''}</div></div>`;
+  openPop(anchor,html(),el=>{
+    const redraw=()=>{commit();el.querySelector('.tgpop').style.setProperty('--tgp',g.color||'var(--danger)')};
+    bindSwatches(el.querySelector('.tgp-sw'),c=>{g.color=c||null;redraw()});
+    el.addEventListener('click',e=>{const s=e.target.closest('[data-tgpside]'),l=e.target.closest('[data-tgpline]');
+      if(s){g.side=s.dataset.tgpside;el.querySelectorAll('[data-tgpside]').forEach(b=>{b.classList.toggle('on',b===s);b.setAttribute('aria-pressed',b===s)});redraw();
+        const w=list.querySelector(`.tkgroup[data-tgroup="${g.id}"] .tg-pen`);if(w&&pop)place(el,w)}
+      if(l){g.line=l.dataset.tgpline;el.querySelectorAll('[data-tgpline]').forEach(b=>{b.classList.toggle('on',b===l);b.setAttribute('aria-pressed',b===l)});redraw()}});
+    el.querySelector('[data-tgpglow]').onchange=e=>{g.glow=e.target.checked;redraw()};
+    el.querySelector('[data-tgpdue]').onchange=e=>{g.due=e.target.value||null;commit()};
+    el.addEventListener('click',e=>{if(!e.target.closest('[data-tgpdueclr]'))return;g.due=null;el.querySelector('[data-tgpdue]').value='';e.target.remove();commit()});
+    el.querySelector('[data-tgpw]').oninput=e=>{g.w=+e.target.value;el.querySelector('.tgp-w b').textContent=g.w;commit()};
+  });
+  pop.tg=g.id;
+}
+let tgSel=null; // group whose pencil shows
 list.addEventListener('click',e=>{
-  const w=e.target.closest('.tkgroup');if(!w)return;
+  const w=e.target.closest('.tkgroup');
+  if(!w){if(tgSel){tgSel=null;list.querySelectorAll('.tkgroup.tg-sel').forEach(x=>x.classList.remove('tg-sel'))}return}
   const nm=e.target.closest('[data-tgname]');
   if(nm){e.stopPropagation();if(nm.isContentEditable)return;tgEditName(nm,w.dataset.tgroup);return}
-  const onBar=e.target.closest('[data-tgside]')||e.target===w;if(!onBar)return;
-  const g=tgroups().find(x=>x.id===w.dataset.tgroup);if(!g)return;g.side=TG_NEXT[g.side||'left'];commit();
+  const g=tgroups().find(x=>x.id===w.dataset.tgroup);if(!g)return;
+  const pen=e.target.closest('[data-tgpen]');
+  if(pen){e.stopPropagation();openTgPop(pen,g);return}
+  const onBar=e.target.closest('[data-tgside]')||e.target===w;
+  if(!onBar){if(tgSel===g.id){tgSel=null;w.classList.remove('tg-sel')}return}
+  tgSel=tgSel===g.id?null:g.id;list.querySelectorAll('.tkgroup').forEach(x=>x.classList.toggle('tg-sel',x.dataset.tgroup===tgSel));
 });
 function tgEditName(nm,gid){
   const g=tgroups().find(x=>x.id===gid);if(!g)return;
@@ -8540,6 +8675,288 @@ function tgEditName(nm,gid){
     if(keep&&v&&v!==g.name){g.name=v.slice(0,60);commit()}else nm.textContent=g.name};
   nm.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();fin(true)}else if(ev.key==='Escape'){ev.preventDefault();fin(false)}});
   nm.addEventListener('blur',()=>fin(true),{once:true});
+}
+// an On hold task of a group: "in <group>" after the hold reason (folded row) or the Waiting chip (open row)
+{const _row=row;row=function(t,depth){const el=_row.apply(this,arguments);
+  if(!t.onHold||t.done||t.parentId||!t.group)return el;const g=tgroups().find(x=>x.id===t.group);if(!g)return el;
+  const tag=`<span class="tg-held" title="Still in the group &quot;${esc(g.name)}&quot;; it goes back there when it is off hold" style="${g.color?`--tg:${g.color}`:''}">${groupIcon.replace(/14/g,'11')} ${esc(g.name)}</span>`;
+  const a=el.querySelector('.hreason')||el.querySelector('.waitc');
+  if(a)a.insertAdjacentHTML('afterend',tag);else{const n=el.querySelector('.name-row .name');if(n)n.insertAdjacentHTML('afterend',tag)}
+  return el}}
+/* ---------- v106 (Pedro): the final tick of a task with open microtasks is refused twice ----------
+   Ticking the task when it is the last (or only) step and some microtask is not ticked: the tick is undone and the
+   microtask box shakes left-right once (the folded "N microtasks" pill too; a folded row shows its box for a moment).
+   The third try goes through. Tries count per task for 2 minutes. CSS end of 328-check-sound.css; test tests/v106.js */
+const MG={};
+function mgShake(t){
+  const row=list.querySelector(`.task[data-id="${t.id}"]`);
+  let box=list.querySelector(`[data-mtfor="${t.id}"]`),temp=false;
+  if(!box&&row){const was=t.mtClosed;t.mtClosed=false;row.insertAdjacentHTML('afterend',microHTML(t));t.mtClosed=was;box=row.nextElementSibling;temp=true;
+    box.style.setProperty('--depth',row.style.getPropertyValue('--depth'));box.classList.add('mg-temp')}
+  if(!box)return;
+  box.classList.remove('mg-shake');void box.offsetWidth;box.classList.add('mg-shake');
+  setTimeout(()=>{if(temp)box.remove();else box.classList.remove('mg-shake')},temp?1800:600);
+}
+function mgWould(t){ // would the next tick be refused? (no side effects; 268 asks before playing the sound)
+  if(!t||t.done||t.stepOf||stepsLeft(t)>1||!microOf(t).some(m=>!m.done&&m.name.trim()))return false;
+  const r=MG[t.id];return !(r&&Date.now()-r.at<120000&&r.n>=2)}
+function mgRefuse(t){
+  if(!t||t.done||t.stepOf||stepsLeft(t)>1)return false;
+  if(!microOf(t).some(m=>!m.done&&m.name.trim()))return false;
+  const now=Date.now(),r=MG[t.id];const n=r&&now-r.at<120000?r.n:0;
+  if(n>=2){delete MG[t.id];return false}
+  MG[t.id]={n:n+1,at:now};mgShake(t);return true;
+}
+list.addEventListener('change',e=>{const b=e.target.closest('[data-act="done"]');if(!b||!b.checked)return;
+  const r=b.closest('.task'),t=r&&byId(r.dataset.id);
+  if(mgRefuse(t)){b.checked=false;e.stopImmediatePropagation()}},true);
+/* ---------- v106 (Pedro): a satisfying sound when a task is ticked ----------
+   S.prefs.checkSound: 'pop' | 'ding' | 'chime' | 'bubble' | 'coin' | 'marimba' (default) | 'off'. Picked in Settings
+   ("Sound when you tick a task", plays as you pick). Plays on the task checkbox (task or step) and Focus mode's done button,
+   not on microtasks. Web Audio only, no files. */
+const CHECK_SOUNDS=[['pop','Pop'],['ding','Ding'],['chime','Chime'],['bubble','Bubble'],['coin','Coin'],['marimba','Marimba'],['off','Off']];
+const checkSnd=()=>S.prefs.checkSound||'marimba';
+// v107: wait for the audio clock to run (a suspended context plays late and clipped), schedule 50 ms ahead, and
+// fire before the list handlers re-render (a busy main thread made the start land late and sound different)
+let csLast=0;
+function playCheck(kind){
+  kind=kind||checkSnd();if(kind==='off'||!ensureAudio())return;
+  const now=performance.now();if(now-csLast<80)return;csLast=now;
+  if(actx.state!=='running'){actx.resume().then(()=>csPlay(kind)).catch(()=>{});return}
+  csPlay(kind)}
+function csPlay(kind){const a=actx,t0=a.currentTime+.05;
+  const out=a.createGain();out.gain.value=.9;out.connect(a.destination);
+  const tone=(f,at,dur,{type='sine',vol=.3,to=null,att=.005}={})=>{const o=a.createOscillator(),g=a.createGain();o.type=type;
+    o.frequency.setValueAtTime(f,t0+at);if(to)o.frequency.exponentialRampToValueAtTime(to,t0+at+Math.min(dur,.12));
+    g.gain.setValueAtTime(0,t0+at);g.gain.linearRampToValueAtTime(vol,t0+at+att);g.gain.exponentialRampToValueAtTime(.0008,t0+at+dur);
+    o.connect(g);g.connect(out);o.start(t0+at);o.stop(t0+at+dur+.05)};
+  if(kind==='pop'){tone(520,0,.11,{to:1150,vol:.38});tone(1400,.03,.08,{vol:.08})}
+  else if(kind==='ding'){tone(1318.5,0,.9,{vol:.22});tone(2637,0,.45,{vol:.06});tone(3951,0,.2,{vol:.03})}
+  else if(kind==='chime'){tone(783.99,0,.5,{vol:.2});tone(1174.66,.09,.75,{vol:.2});tone(2349.3,.09,.3,{vol:.04})}
+  else if(kind==='bubble'){tone(280,0,.16,{to:950,vol:.32});tone(600,.07,.12,{to:1500,vol:.12})}
+  else if(kind==='coin'){tone(987.77,0,.09,{type:'square',vol:.07});tone(1318.5,.08,.4,{type:'square',vol:.07})}
+  else if(kind==='marimba'){tone(523.25,0,.35,{vol:.3,att:.003});tone(2093,0,.08,{vol:.08,att:.002});tone(659.25,.11,.45,{vol:.28,att:.003});tone(2637,.11,.08,{vol:.07,att:.002})}
+}
+document.addEventListener('change',e=>{const b=e.target.closest&&e.target.closest('#list [data-act="done"]');if(!b||!b.checked)return;
+  const r=b.closest('.task'),t=r&&byId(r.dataset.id);if(t&&mgWould(t))return;playCheck(ruleSound(t))},true);
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-fmdone]'))playCheck(ruleSound(typeof FM!=='undefined'&&FM&&byId(FM.id)))},true);
+// v109 (Pedro): a Task style rule can pick the sound (r.sound; '' = the Settings sound). First matching rule with a sound wins.
+function ruleSound(t){if(!t)return null;t=t.stepOf?byId(t.stepOf)||t:t;const r=styleRules().find(r=>r.on&&r.sound&&srMatch(r,t));return r?r.sound:null}
+{const _c=srCardHTML;srCardHTML=function(r){const h=_c.apply(this,arguments);
+  const sel=`<div class="sr-row"><span>Sound</span><select data-srf="sound" aria-label="Sound when ticked"><option value="">Same as Settings</option>${CHECK_SOUNDS.map(([k,l])=>`<option value="${k}"${r.sound===k?' selected':''}>${l}</option>`).join('')}</select><button type="button" class="linkbtn" data-srplay title="Play">▶</button></div>`;
+  return h.replace('<div class="sr-row sr-chk">',sel+'<div class="sr-row sr-chk">')}}
+document.addEventListener('change',e=>{const i=e.target;if(!i.matches||!i.matches('.sr-card [data-srf="sound"]'))return;
+  const r=styleRules().find(x=>x.id===i.closest('[data-srid]').dataset.srid);if(!r)return;r.sound=i.value||null;save();if(r.sound)playCheck(r.sound)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.sr-card [data-srplay]');if(!b)return;e.preventDefault();
+  playCheck(b.previousElementSibling.value||checkSnd())},true);
+{const _os=openSettings;openSettings=function(){_os.apply(this,arguments);const f=modal&&modal.querySelector('form.settings');if(!f)return;
+  f.querySelector('.modal-actions').insertAdjacentHTML('beforebegin',`<div class="fld cs-set"><span>SOUND WHEN YOU TICK A TASK</span><div class="cs-row" role="radiogroup" aria-label="Sound when you tick a task">${CHECK_SOUNDS.map(([k,l])=>`<button type="button" class="cs-opt${checkSnd()===k?' on':''}" data-csnd="${k}" role="radio" aria-checked="${checkSnd()===k}">${k==='off'?'':'<i>♪</i>'}${l}</button>`).join('')}</div></div>`);
+  f.querySelector('.cs-row').onclick=e=>{const b=e.target.closest('[data-csnd]');if(!b)return;e.preventDefault();S.prefs.checkSound=b.dataset.csnd;save();
+    f.querySelectorAll('[data-csnd]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)});playCheck(b.dataset.csnd)}}}
+/* ---------- v110 (Pedro): one task in two groups ----------
+   t.group2 = a second group id (top-level tasks only). The group icon on a grouped task opens a menu: remove from each
+   group, "Also in" another group, or "Also in a new group". A shared task joins two groups end to end: tgWrap (replaces
+   266's) gathers linked groups as a chain (g1 members, the shared task, g2 members...), the shared task is the last row
+   of the first group's frame and the next group's bar / outline reaches up over it (--tg-up / --tg-dn, measured), so it
+   is the last of one group and the first of the other. A group can share at most 2 tasks (one per end), no loops.
+   Dragging a task that is in two groups takes it out of the second one. Test tests/task-groups-two.js */
+const tgById=id=>id&&tgroups().find(g=>g.id===id)||null;
+const tgIdsOf=t=>[t.group,t.group2].filter(id=>id&&tgById(id));
+const tgShared=gid=>S.tasks.filter(t=>!t.parentId&&t.group&&t.group2&&(t.group===gid||t.group2===gid));
+function tgLinked(gid){const seen=new Set([gid]),q=[gid];while(q.length){const g=q.shift();tgShared(g).forEach(t=>[t.group,t.group2].forEach(x=>{if(!seen.has(x)){seen.add(x);q.push(x)}}))}return seen}
+function tgCanAdd(t,h){if(t.group2||!t.group||h===t.group)return false;return tgShared(t.group).length<2&&tgShared(h).length<2&&!tgLinked(t.group).has(h)}
+function openTgMenu(anchor,t){
+  const mine=tgIdsOf(t).map(tgById),others=t.group2?[]:tgroups().filter(g=>tgCanAdd(t,g.id));
+  openPop(anchor,`<div class="acct-menu tg-menu" role="menu" aria-label="Groups of this task">
+    ${mine.map(g=>`<button type="button" role="menuitem" data-tgout="${g.id}">Remove from "${esc(g.name)}"</button>`).join('')}
+    ${t.group2?'<p class="tgm-note">This task is in two groups (the most).</p>':`<div class="asg-h">Also in</div>${others.map(g=>`<button type="button" role="menuitem" data-tgalso="${g.id}">${groupIcon} ${esc(g.name)}</button>`).join('')||'<p class="tgm-note">No other group can take it.</p>'}<button type="button" role="menuitem" data-tgalso="new">+ Also in a new group</button>`}</div>`,el=>{
+    el.addEventListener('click',e=>{const o=e.target.closest('[data-tgout]'),a=e.target.closest('[data-tgalso]');if(!o&&!a)return;
+      if(o){const g=tgById(o.dataset.tgout);if(t.group===o.dataset.tgout){t.group=t.group2||undefined;if(!t.group)delete t.group}delete t.group2;closePop();commit();if(g)toast(`"${t.name}" left "${g.name}".`);return}
+      let h=a.dataset.tgalso;if(h==='new'){const g={id:uid(),name:tgNewName(),side:'left',color:tgFreeColor()};tgroups().push(g);h=g.id}
+      t.group2=h;closePop();commit();toast(`"${t.name}" is now in "${tgById(t.group).name}" and "${tgById(h).name}".`)})});
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#list [data-tgrp]');if(!b)return;
+  const r=b.closest('.task'),t=r&&byId(r.dataset.id);if(!t||!tgIdsOf(t).length)return; // no group: 266 creates one
+  e.preventDefault();e.stopPropagation();openTgMenu(b,t)},true);
+// dragging a task in two groups takes it out of the second one (266 then handles the first)
+document.addEventListener('drop',e=>{if(!dragId||!e.target.closest||!e.target.closest('#list'))return;const x=byId(dragId);if(x&&x.group2)delete x.group2},true);
+// the row icon title and the On hold chip name both groups
+{const _row=row;row=function(t){const el=_row.apply(this,arguments);if(!t.group2||t.parentId)return el;
+  const ns=tgIdsOf(t).map(id=>tgById(id).name);const b=el.querySelector('[data-tgrp]');if(b){b.title=`In "${ns.join('" and "')}". Click for options`;b.classList.add('two')}
+  const h=el.querySelector('.tg-held');if(h)h.lastChild.textContent=' '+ns.join(' + ');return el}}
+tgWrap=function(){
+  if(!['tasks','long','project'].includes(S.ui.view))return;
+  let seg=0,cur=null;const blocks=[],byTask=new Map();
+  [...list.children].forEach(el=>{
+    if(el.classList.contains('task')&&el.style.getPropertyValue('--depth').trim()==='0'){
+      const t=byId(el.dataset.id),gs=t&&!t.done&&!t.onHold?tgIdsOf(t):[];
+      cur={els:[el],t,gs,seg};blocks.push(cur);if(gs.length)byTask.set(t.id,cur);return}
+    if(cur&&(el.classList.contains('task')||el.hasAttribute('data-mtfor'))){cur.els.push(el);return}
+    cur=null;seg++;
+  });
+  // groups present per segment, then chains of linked groups
+  const segs=new Map();blocks.forEach(b=>{if(!b.gs.length)return;if(!segs.has(b.seg))segs.set(b.seg,[]);segs.get(b.seg).push(b)});
+  const made=[];
+  segs.forEach(bl=>{
+    const mem=new Map();bl.forEach(b=>b.gs.forEach(g=>{if(!mem.has(g))mem.set(g,[]);mem.get(g).push(b)}));
+    const links=new Map();bl.forEach(b=>{if(b.gs.length===2){const [a,c]=b.gs;[[a,c],[c,a]].forEach(([p,q])=>{if(!links.has(p))links.set(p,[]);links.get(p).push({to:q,b})})}});
+    const done=new Set();
+    [...mem.keys()].forEach(start=>{if(done.has(start))return;
+      // walk to an end of the chain, then along it
+      let end=start,prev=null,guard=0;while(guard++<50){const nx=(links.get(end)||[]).find(l=>l.to!==prev&&!done.has(l.to));if(!nx||nx.to===start)break;prev=end;end=nx.to;if((links.get(end)||[]).length<2)break}
+      const order=[];let g=end,from=null;const used=new Set();guard=0;
+      while(g&&!used.has(g)&&guard++<50){used.add(g);const ln=(links.get(g)||[]).filter(l=>l.to!==from&&!used.has(l.to));order.push({g,next:ln[0]||null});from=g;g=ln[0]?ln[0].to:null}
+      // which direction: the one whose first row comes first
+      const firstIdx=x=>Math.min(...mem.get(x).map(b=>blocks.indexOf(b)));
+      if(order.length>1&&firstIdx(order[order.length-1].g)<firstIdx(order[0].g)){const gs2=order.map(o=>o.g).reverse();order.length=0;gs2.forEach((x,i)=>order.push({g:x,next:i<gs2.length-1?(links.get(x)||[]).find(l=>l.to===gs2[i+1]):null}))}
+      order.forEach(o=>done.add(o.g));
+      const anchor=Math.min(...order.map(o=>firstIdx(o.g)));const anchorEl=blocks[anchor].els[0];
+      const ph=document.createElement('div');anchorEl.before(ph);
+      let prevShared=null;
+      order.forEach((o,i)=>{const g=tgById(o.g);if(!g)return;
+        const shNext=o.next?o.next.b:null;
+        const own=mem.get(o.g).filter(b=>b!==prevShared&&b!==shNext);
+        const w=document.createElement('div');w.className='tkgroup tg-'+(g.side||'left');w.dataset.tgroup=g.id;w.title='';
+        w.innerHTML=`<div class="tg-bar" data-tgside title="Click to change the line"><span class="tg-name" data-tgname title="Click to rename">${esc(g.name)}</span><button type="button" class="tg-pen" data-tgpen title="Line style" aria-label="Change the line of ${esc(g.name)}">${icons.pencil}</button></div>`;
+        tgVars(w,g);if(tgSel===g.id)w.classList.add('tg-sel');
+        own.forEach(b=>b.els.forEach(el=>w.appendChild(el)));
+        if(shNext){ // room on the shared row for the next group's bar when this frame does not pad that side
+          const nx=tgById(order[i+1]&&order[i+1].g),ns=nx&&nx.side||'left',me=g.side||'left';
+          if(nx&&ns!=='box'&&me!==ns){const pad=document.createElement('div');pad.className='tg-shpad tg-sh-'+ns+(me==='box'?' in-box':'');shNext.els.forEach(el=>pad.appendChild(el));w.appendChild(pad)}
+          else shNext.els.forEach(el=>w.appendChild(el))}
+        if(prevShared){w.classList.add('tg-up');w._sh=prevShared;const pg=tgById(order[i-1].g);if(pg&&(pg.side||'left')===(g.side||'left')&&g.side!=='box')w.classList.add('tg-up-same')}if(shNext){w.classList.add('tg-dn');w._shd=shNext}
+        ph.before(w);made.push(w);prevShared=shNext});
+      ph.remove();
+    });
+  });
+  tgMeasure(made);
+};
+function tgMeasure(ws){
+  ws=ws||[...list.querySelectorAll('.tkgroup.tg-up,.tkgroup.tg-dn')];
+  ws.forEach(w=>{const r=w.getBoundingClientRect();
+    const span=b=>{const a=b.els[0].getBoundingClientRect(),z=b.els[b.els.length-1].getBoundingClientRect();return {top:a.top,bot:z.bottom,mid:(a.top+z.bottom)/2}};
+    if(w._sh&&w._sh.els[0].isConnected){const s=span(w._sh);w.style.setProperty('--tg-up',Math.max(0,r.top-s.top+2)+'px');w.style.setProperty('--tg-upb',Math.max(0,r.top-s.top+6)+'px')}
+    if(w._shd&&w._shd.els[0].isConnected){const s=span(w._shd);w.style.setProperty('--tg-dn',Math.max(0,r.bottom-s.bot-2)+'px')}})}
+if(window.ResizeObserver){let q=0;new ResizeObserver(()=>{cancelAnimationFrame(q);q=requestAnimationFrame(()=>tgMeasure())}).observe(list)}
+
+/* v112 (Pedro): a new group takes a color no other group uses (red first, then the palette) */
+const TG_COLORS=[null,'#3d6fd6','#4e9a5b','#8e5cc9','#d08a3c','#2a9d9a','#d0607f','#c9a227','#5f6f86'];
+function tgFreeColor(){const used=new Set(tgroups().map(g=>g.color||null));return TG_COLORS.find(c=>!used.has(c))||TG_COLORS[tgroups().length%TG_COLORS.length]}
+{const _c=tgCreate;tgCreate=function(t){const col=tgFreeColor();_c.apply(this,arguments);const g=tgroups()[tgroups().length-1];if(g&&col){g.color=col;commit()}}}
+/* ---------- v113 (Pedro): fold a group, drag a whole group ----------
+   Arrow before the group name (`data-tgfold`): g.folded hides the group's tasks; the group shows as one line
+   (.tg-fhead: arrow, name, "N tasks"); click it to open. A task shared with an open group stays visible.
+   Drag: press and hold the group's line (bar, outline border or the folded line) ~0.35 s, then move: a blue line shows
+   where it goes (before/after a task or another group); release to move every task of the group there (manual order).
+   CSS 329-group-fold-drag.css; test tests/group-fold-drag.js */
+const tgMembers=gid=>[...list.querySelectorAll(`.tkgroup[data-tgroup="${gid}"] .task`)].filter(r=>r.style.getPropertyValue('--depth').trim()==='0').map(r=>byId(r.dataset.id)).filter(Boolean);
+const tgAllOf=gid=>S.tasks.filter(t=>!t.done&&!t.parentId&&(t.group===gid||t.group2===gid));
+{const _w=tgWrap;tgWrap=function(){_w.apply(this,arguments);
+  list.querySelectorAll('.tkgroup').forEach(w=>{const g=tgById(w.dataset.tgroup);if(!g)return;const bar=w.querySelector(':scope>.tg-bar');
+    if(bar&&!bar.querySelector('.tg-fold'))bar.insertAdjacentHTML('afterbegin',`<button type="button" class="tg-fold" data-tgfold aria-expanded="${!g.folded}" title="${g.folded?'Open':'Fold'} this group" aria-label="${g.folded?'Open':'Fold'} ${esc(g.name)}">${g.folded?'▸':'▾'}</button>`);
+    if(!g.folded)return;
+    w.classList.add('tg-folded');
+    const n=tgAllOf(g.id).filter(t=>!t.onHold).length;
+    w.insertAdjacentHTML('afterbegin',`<div class="tg-fhead" data-tgopen title="Click to open · press and hold to move"><button type="button" class="tg-fold" data-tgfold aria-expanded="false" aria-label="Open ${esc(g.name)}">▸</button><b>${esc(g.name)}</b><span>${n} task${n===1?'':'s'}</span></div>`);
+    [...w.children].forEach(el=>{if(el.classList.contains('tg-bar')||el.classList.contains('tg-fhead'))return;
+      const r=el.classList.contains('task')?el:el.querySelector('.task');const t=r&&byId(r.dataset.id)||(el.dataset.mtfor&&byId(el.dataset.mtfor));
+      const root=t&&rootOf(t);const other=root&&root.group2&&[root.group,root.group2].find(x=>x!==g.id);
+      if(other&&tgById(other)&&!tgById(other).folded)return; // shared with an open group: keep
+      el.classList.add('tg-hide')})});
+  tgMeasure();
+}}
+let tgDragged=false;
+document.addEventListener('click',e=>{if(!e.target.closest)return;
+  if(tgDragged&&e.target.closest('#list')){tgDragged=false;e.preventDefault();e.stopPropagation();return}
+  const f=e.target.closest('#list [data-tgfold], #list [data-tgopen]');if(!f)return;
+  const w=f.closest('.tkgroup'),g=w&&tgById(w.dataset.tgroup);if(!g)return;e.preventDefault();e.stopPropagation();
+  g.folded=!g.folded;commit()},true);
+// press and hold the line, then drag the whole group
+(()=>{let st=null;
+  const tops=self=>[...list.children].filter(el=>el!==self&&(el.classList.contains('tkgroup')||(el.classList.contains('task')&&el.style.getPropertyValue('--depth').trim()==='0')));
+  const pick=(w,y)=>{let best=null;for(const el of tops(w)){const r=el.getBoundingClientRect();if(y<r.top+r.height/2){best={el,where:'before',y:r.top-3};break}best={el,where:'after',y:r.bottom+3}}return best};
+  const end=ok=>{if(!st)return;clearTimeout(st.tm);const s=st;st=null;
+    if(!s.on)return;s.w.classList.remove('tg-lift');document.body.classList.remove('tg-moving');if(s.line)s.line.remove();tgDragged=true;setTimeout(()=>tgDragged=false,400);
+    if(!ok||!s.to)return;
+    const ms=tgMembers(s.g.id).length?tgMembers(s.g.id):tgAllOf(s.g.id);if(!ms.length)return;
+    let ref,where=s.to.where;const el=s.to.el;
+    if(el.classList.contains('tkgroup')){const o=tgMembers(el.dataset.tgroup);if(!o.length)return;ref=where==='before'?o[0]:o[o.length-1]}else ref=byId(el.dataset.id);
+    if(!ref||ms.includes(ref))return;
+    placeRelative(ms[0].id,ref.id,where);for(let i=1;i<ms.length;i++)placeRelative(ms[i].id,ms[i-1].id,'after');
+    commit();toast(`"${s.g.name}" moved.`)};
+  list.addEventListener('pointerdown',e=>{if(e.button!==0)return;
+    const w=e.target.closest('.tkgroup');if(!w)return;
+    const onLine=e.target.closest('.tg-fhead')||(e.target.closest('.tg-bar')&&!e.target.closest('.tg-pen,.tg-fold')&&!e.target.closest('[contenteditable="true"]'))||e.target===w;if(!onLine)return;
+    e.preventDefault(); // no text selection while holding
+    const g=tgById(w.dataset.tgroup);if(!g)return;
+    st={w,g,x:e.clientX,y:e.clientY,on:false,to:null,id:e.pointerId};
+    st.start=()=>{if(!st||st.on)return;st.on=true;w.classList.add('tg-lift');document.body.classList.add('tg-moving');
+      st.line=document.createElement('div');st.line.className='tg-dropline';document.body.appendChild(st.line);
+      try{w.setPointerCapture(st.id)}catch(_){}}});
+  window.addEventListener('pointermove',e=>{if(!st)return;
+    if(!st.on){if(Math.hypot(e.clientX-st.x,e.clientY-st.y)<5)return;st.start()} // v115: no wait, moving 5 px starts the drag
+    e.preventDefault();st.to=pick(st.w,e.clientY);const L=list.getBoundingClientRect();
+    if(st.to){st.line.style.cssText=`top:${st.to.y}px;left:${L.left+16}px;width:${L.width-32}px`}});
+  window.addEventListener('pointerup',()=>end(true));window.addEventListener('pointercancel',()=>end(false));
+  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&st&&st.on)end(false)});
+})();
+// a click outside the list (and outside the line popover) hides the group pencil too
+document.addEventListener('click',e=>{if(!tgSel||!e.target.closest||e.target.closest('#list,.pop'))return;tgSel=null;list.querySelectorAll('.tkgroup.tg-sel').forEach(x=>x.classList.remove('tg-sel'))});
+/* v116 (Pedro): group deadline g.due (Deadline in the pencil popover, 266). Past the date with open tasks:
+   a red "!" before the group name and "(overdue)" after it, on the bar, the outline and the folded line. Line color unchanged. */
+const tgOverdue=g=>!!(g&&g.due&&g.due<todayISO()&&tgAllOf(g.id).length);
+{const _w=tgWrap;tgWrap=function(){_w.apply(this,arguments);
+  list.querySelectorAll('.tkgroup').forEach(w=>{const g=tgById(w.dataset.tgroup);if(!tgOverdue(g))return;
+    const [y,m,d]=g.due.split("-"),tip=`Deadline ${m}/${d}/${y} passed`;
+    w.querySelectorAll(':scope>.tg-bar>.tg-name, :scope>.tg-fhead>b').forEach(n=>{n.title=tip;
+      n.insertAdjacentHTML('beforebegin',`<span class="tg-excl" title="${tip}">!</span>`);n.insertAdjacentHTML('afterend',`<span class="tg-od" title="${tip}">(overdue)</span>`)})})}}
+/* ---------- v117 (Pedro): stale tasks + duplicate ----------
+   Stale: an open top-level task in Tasks untouched for 14+ days (lastTouch from 233: created, history, done, waiting,
+   comments; plus t.keptAt) gets .stale (faded) and a chip "Stuck for N weeks" in the meta. The chip opens:
+   Still relevant (t.keptAt = now) / Send to later / Delete. Not stale: on hold, Later, scheduled/deferred, a due date
+   today or later, recurring, waiting for me, steps entries. Copy icon (`data-tdup`) just before the template star duplicates the task with
+   its subtasks, microtasks (unticked), steps (undone) and look, right below it; no history, sharing or second group.
+   CSS 330-stale-dup.css; test tests/stale-dup.js */
+const STALE_DAYS=14;
+const dupIcon='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
+function staleDays(t){
+  if(!t||t.done||t.parentId||t.stepOf||t.onHold||t.longTerm||t.repeat||S.ui.view==='done')return 0;
+  if(t.defer&&t.defer>todayISO())return 0;if(t.due&&t.due>=todayISO())return 0;
+  if(typeof waitingForMe==='function'&&waitingForMe(t))return 0;
+  let m=lastTouch(t);if(t.keptAt&&t.keptAt>m)m=t.keptAt;if(!m)return 0;
+  const d=Math.floor((Date.now()-new Date(m).getTime())/864e5);return d>=STALE_DAYS?d:0}
+const staleTxt=d=>d<60?`Stuck for ${Math.floor(d/7)} weeks`:`Stuck for ${Math.floor(d/30)} months`;
+{const _row=row;row=function(t){const el=_row.apply(this,arguments);
+  if(!t.done&&!t.stepOf&&S.ui.view!=='done'){const nr=el.querySelector('.name-row');
+    if(nr&&!nr.querySelector('[data-tdup]')){const b=`<button class="pencil tdup" type="button" data-tdup title="Duplicate this task" aria-label="Duplicate ${esc(t.name)}">${dupIcon}</button>`;
+      const a=nr.querySelector('.tstar')||nr.querySelector('[data-act="edit"]');if(a)a.insertAdjacentHTML('beforebegin',b);else nr.insertAdjacentHTML('beforeend',b)}}
+  const d=staleDays(t);if(d&&['tasks','project'].includes(S.ui.view)){el.classList.add('stale');
+    const meta=el.querySelector('.meta')||el.querySelector('.body');if(meta)meta.insertAdjacentHTML('beforeend',`<button type="button" class="stale-chip" data-stale title="Not touched in ${d} days. Click to decide">${staleTxt(d)}</button>`)}
+  return el}}
+document.addEventListener('click',e=>{if(!e.target.closest)return;
+  const c=e.target.closest('#list [data-stale]');
+  if(c){e.preventDefault();e.stopPropagation();const t=byId(c.closest('.task').dataset.id);if(!t)return;
+    openPop(c,`<div class="acct-menu stale-menu" role="menu"><div class="asg-h">Still want to do this?</div>
+      <button type="button" role="menuitem" data-stk="keep">Still relevant (keep it)</button>
+      <button type="button" role="menuitem" data-stk="later">Send to Later</button>
+      <button type="button" role="menuitem" data-stk="del" class="danger-link">Delete</button></div>`,el=>el.addEventListener('click',ev=>{const b=ev.target.closest('[data-stk]');if(!b)return;const k=b.dataset.stk;closePop();
+      if(k==='keep'){t.keptAt=new Date().toISOString();commit();toast(`"${t.name}" stays. Asking again in ${STALE_DAYS} days.`)}
+      else if(k==='later'){const old={lt:t.longTerm,order:t.order};const r=S.tasks.filter(x=>x.id!==t.id&&isOpenRoot(x)&&x.longTerm);t.longTerm=true;t.order=r.length?Math.max(...r.map(x=>x.order))+1:0;commit();toast(`"${t.name}" moved to Later.`,()=>{t.longTerm=old.lt;t.order=old.order;commit()})}
+      else{const x=list.querySelector(`.task[data-id="${t.id}"] [data-act="del"]`);if(x)x.click()}}));return}
+  const b=e.target.closest('#list [data-tdup]');
+  if(b){e.preventDefault();e.stopPropagation();const t=byId(b.closest('.task').dataset.id);if(t)dupTask(t)}},true);
+function dupTask(t){
+  const made=[],now=new Date().toISOString();
+  const clone=(x,parentId)=>{const c=JSON.parse(JSON.stringify(x));
+    ['log','shared','members','invited','owner','passedBy','sharedId','repNext','spawnedId','backAt','backFrom','remindFired','snooze','keptAt','depWas','group2','doing','stepOf','archived','doneWithParent','assignee'].forEach(k=>delete c[k]);
+    Object.assign(c,{id:uid(),parentId,done:false,doneAt:null,createdAt:now});
+    if(c.micro)c.micro=c.micro.map(m=>({...m,id:uid(),done:false}));
+    if(c.steps&&c.steps.length){c.steps=c.steps.map(s=>({name:s.name,done:false,doneId:null}));c.stepSel=0;c.name=c.steps[0].name}
+    if(parentId)delete c.group;
+    const n=T(c);S.tasks.push(n);made.push(n.id);kids(x).forEach(k=>clone(k,n.id));return n};
+  const copy=clone(t,t.parentId||null);placeRelative(copy.id,t.id,'after');
+  if(typeof logTask==='function')logTask(copy,`duplicated from "${t.name}"`,false);
+  commit();toast(`"${t.name}" duplicated.`,()=>{const g=new Set(made);S.tasks=S.tasks.filter(x=>!g.has(x.id));commit()});
 }
 async function initCloud(){
   const cfg=window.FOCUS_CONFIG||{};
